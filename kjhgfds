@@ -1,0 +1,1207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apoorv — Submit Document</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --ink:    #0d0d0d;
+            --cream:  #f5f0e8;
+            --gold:   #c9a84c;
+            --gold-lt:#e8d5a3;
+            --white:  #ffffff;
+            --muted:  #6b6560;
+            --border: rgba(13,13,13,0.10);
+            --sidebar-w: 72px;
+            --green: #3B6D11;
+            --orange: #854F0B;
+            --red: #A12B2B;
+            --blue: #185FA5;
+        }
+
+        body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); height: 100vh; overflow: hidden; display: flex; }
+
+        /* ── SLIM SIDEBAR ── */
+        .sidebar {
+            width: var(--sidebar-w);
+            flex-shrink: 0;
+            background: var(--ink);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .sidebar::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0;
+            width: 1px;
+            background: linear-gradient(180deg, transparent, var(--gold), transparent);
+            opacity: 0.4;
+        }
+
+        .sidebar-logo {
+            padding: 20px 0 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        .logo-mark {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--white);
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+        .logo-mark span { color: var(--gold); }
+
+        .sidebar-nav {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .nav-item {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 0;
+            color: rgba(255,255,255,0.4);
+            transition: color 0.2s, background 0.2s;
+            text-decoration: none;
+        }
+        .nav-item:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.06); }
+        .nav-item.active { color: var(--gold); background: rgba(201,168,76,0.12); }
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 2px;
+            background: var(--gold);
+        }
+        .nav-icon { width: 18px; height: 18px; }
+
+        /* Tooltip */
+        .nav-item[data-tip]::after {
+            content: attr(data-tip);
+            position: absolute;
+            left: 56px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--ink);
+            color: var(--white);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            padding: 5px 10px;
+            white-space: nowrap;
+            border: 1px solid rgba(255,255,255,0.1);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s;
+            z-index: 50;
+        }
+        .nav-item[data-tip]:hover::after { opacity: 1; }
+
+        .sidebar-footer {
+            padding: 16px 0;
+            border-top: 1px solid rgba(255,255,255,0.07);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(201,168,76,0.2);
+            border: 1.5px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gold);
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .user-avatar:hover { background: rgba(201,168,76,0.3); transform: scale(1.05); }
+
+        /* ── MAIN ── */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .topbar {
+            height: 60px;
+            background: var(--cream);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 36px;
+            flex-shrink: 0;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 10px; }
+        .topbar-eyebrow { font-size: 10px; font-weight: 500; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); }
+        .topbar-sep { color: var(--border); font-size: 16px; }
+        .topbar-page { font-size: 13px; font-weight: 500; color: var(--ink); }
+        .topbar-right { display: flex; align-items: center; gap: 16px; }
+        .topbar-date { font-size: 12px; color: var(--muted); }
+
+        /* Status pill in topbar */
+        .status-pill {
+            display: flex; align-items: center; gap: 6px;
+            padding: 5px 12px;
+            border: 1.5px solid var(--border);
+            background: var(--white);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            transition: border-color 0.2s;
+        }
+        .status-pill:hover { border-color: var(--gold); color: var(--ink); }
+        .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+
+        /* ── PAGE ── */
+        .page-body { flex: 1; overflow-y: auto; padding: 36px; }
+        .page-header { margin-bottom: 32px; }
+        .page-h1 { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 900; color: var(--ink); letter-spacing: -1px; line-height: 1.1; }
+        .page-h1 span { color: var(--gold); font-style: italic; }
+        .page-desc { font-size: 13px; color: var(--muted); margin-top: 6px; font-weight: 300; }
+
+        /* ── TWO COLUMN LAYOUT ── */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* ── CARD ── */
+        .card { background: var(--white); border: 1px solid var(--border); }
+        .card-header {
+            padding: 18px 24px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .card-header-icon {
+            width: 30px; height: 30px;
+            background: rgba(201,168,76,0.1);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .card-title { font-size: 13px; font-weight: 500; color: var(--ink); }
+        .card-subtitle { font-size: 11px; color: var(--muted); margin-top: 2px; }
+        .card-body { padding: 24px; }
+
+        /* ── DROPZONE ── */
+        .dropzone {
+            border: 2px dashed rgba(13,13,13,0.15);
+            padding: 40px 24px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .dropzone:hover, .dropzone.drag-over { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+        .dropzone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+        .drop-icon { width: 44px; height: 44px; margin-bottom: 14px; opacity: 0.3; }
+        .drop-title { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 5px; }
+        .drop-sub { font-size: 12px; color: var(--muted); line-height: 1.6; }
+        .drop-sub em { color: var(--gold); font-style: normal; font-weight: 500; }
+
+        /* ── PROGRESS ── */
+        .upload-progress { display: none; margin-bottom: 14px; }
+        .upload-progress.show { display: block; }
+        .progress-bar-track { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--gold); width: 0%; transition: width 0.3s ease; }
+        .progress-label { font-size: 11px; color: var(--muted); margin-top: 5px; display: flex; justify-content: space-between; }
+
+        /* ── FORM ── */
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+        .form-field { display: flex; flex-direction: column; gap: 6px; }
+        .form-field.full { grid-column: 1 / -1; }
+        .form-field label { font-size: 10px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+        .form-field input, .form-field select, .form-field textarea {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px; color: var(--ink);
+            background: var(--cream);
+            border: 1.5px solid var(--border);
+            padding: 9px 13px; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            appearance: none; -webkit-appearance: none; border-radius: 0;
+        }
+        .form-field input::placeholder, .form-field textarea::placeholder { color: rgba(13,13,13,0.3); }
+        .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.12); }
+        .form-field textarea { resize: vertical; min-height: 72px; }
+        .select-wrap { position: relative; }
+        .select-wrap::after { content: ''; position: absolute; right: 13px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid var(--muted); pointer-events: none; }
+
+        /* ── FACULTY ── */
+        .faculty-section { border: 1.5px solid var(--border); background: var(--cream); padding: 16px 18px; margin-bottom: 14px; }
+        .faculty-section-title { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+        .faculty-chain { display: flex; flex-direction: column; gap: 9px; }
+        .faculty-row { display: flex; align-items: center; gap: 9px; }
+        .faculty-rank { width: 26px; height: 26px; background: var(--gold); color: var(--ink); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .faculty-rank.rank-2 { background: rgba(201,168,76,0.5); }
+        .faculty-rank.rank-3 { background: rgba(201,168,76,0.35); }
+        .faculty-rank.rank-4 { background: rgba(201,168,76,0.22); }
+        .faculty-rank.rank-5 { background: rgba(201,168,76,0.14); }
+        .faculty-row input { flex: 1; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--ink); background: var(--white); border: 1.5px solid var(--border); padding: 8px 11px; outline: none; transition: border-color 0.2s; border-radius: 0; }
+        .faculty-row input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.12); }
+        .faculty-row input::placeholder { color: rgba(13,13,13,0.3); }
+        .faculty-hint { font-size: 11px; color: var(--muted); margin-top: 9px; line-height: 1.5; padding-top: 9px; border-top: 1px solid var(--border); }
+
+        .btn-outline { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; background: transparent; border: 1.5px solid var(--border); color: var(--ink); font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: border-color 0.2s, background 0.2s; }
+        .btn-outline:hover { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+
+        /* ── URGENT ── */
+        .urgent-row { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; padding: 11px 13px; border: 1.5px solid var(--border); background: var(--cream); cursor: pointer; user-select: none; transition: border-color 0.2s; }
+        .urgent-row:hover { border-color: var(--gold); }
+        .urgent-row input[type="checkbox"] { accent-color: var(--gold); width: 14px; height: 14px; cursor: pointer; }
+        .urgent-row label { font-size: 13px; font-weight: 500; cursor: pointer; }
+        .urgent-row span { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+        /* ── SUBMIT BTN ── */
+        .btn-submit { width: 100%; height: 46px; background: var(--gold); color: var(--ink); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: background 0.2s, transform 0.15s; }
+        .btn-submit:hover:not(:disabled) { background: var(--gold-lt); transform: translateY(-1px); }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-arrow { transition: transform 0.2s; }
+        .btn-submit:hover:not(:disabled) .btn-arrow { transform: translateX(4px); }
+        .spinner { width: 16px; height: 16px; border: 2px solid rgba(13,13,13,0.2); border-top-color: var(--ink); border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+        .btn-submit.loading .spinner { display: block; }
+        .btn-submit.loading .btn-text { display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── RIGHT PANEL ── */
+        .right-panel { display: flex; flex-direction: column; gap: 16px; }
+
+        /* Stats */
+        .stats-card { background: var(--white); border: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr 1fr; }
+        .stat-cell { text-align: center; padding: 16px 0; border-right: 1px solid var(--border); }
+        .stat-cell:last-child { border-right: none; }
+        .stat-num { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900; letter-spacing: -1px; }
+        .stat-label { font-size: 9px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+
+        /* Submissions list */
+        .submissions-list { display: flex; flex-direction: column; gap: 0; }
+        .submission-item {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+        .submission-item:last-child { border-bottom: none; }
+        .submission-item:hover { background: rgba(201,168,76,0.04); }
+        .sub-file-icon { width: 32px; height: 32px; background: rgba(201,168,76,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .sub-info { flex: 1; min-width: 0; }
+        .sub-name { font-size: 12px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sub-file { font-size: 11px; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; font-weight: 500; }
+        .sub-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+        .sub-status { flex-shrink: 0; font-size: 9px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 3px 9px; }
+        .status-approved { background: rgba(59,109,17,0.1); color: #3B6D11; }
+        .status-pending   { background: rgba(133,79,11,0.1); color: #854F0B; }
+        .status-review    { background: rgba(24,95,165,0.12); color: #185FA5; }
+        .status-rejected  { background: rgba(161,43,43,0.1); color: #A12B2B; }
+
+        /* ── STATUS PANEL ── */
+        .status-panel {
+            display: none;
+            position: fixed;
+            top: 60px; right: 0;
+            width: 360px;
+            height: calc(100vh - 60px);
+            background: var(--white);
+            border-left: 1px solid var(--border);
+            z-index: 40;
+            flex-direction: column;
+            box-shadow: -8px 0 32px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+        .status-panel.open { display: flex; }
+        .panel-header {
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .panel-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--ink); }
+        .panel-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); line-height: 1; }
+        .panel-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+        .status-summary {
+            display: grid; grid-template-columns: 1fr 1fr 1fr;
+            gap: 0; border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+        .ss-cell { text-align: center; padding: 14px 0; border-right: 1px solid var(--border); }
+        .ss-cell:last-child { border-right: none; }
+        .ss-num { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 900; }
+        .ss-label { font-size: 9px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+
+        .status-list { display: flex; flex-direction: column; gap: 10px; }
+        .status-entry {
+            border: 1.5px solid var(--border);
+            padding: 14px 16px;
+            transition: border-color 0.2s;
+        }
+        .status-entry:hover { border-color: var(--gold); }
+        .se-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+        .se-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+        .se-file { font-size: 11px; color: var(--gold); font-weight: 500; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+        .se-badge { flex-shrink: 0; font-size: 9px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 3px 9px; }
+        .se-meta { font-size: 11px; color: var(--muted); }
+        .se-chain { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        .se-chain-item { font-size: 10px; font-weight: 500; padding: 2px 8px; background: var(--cream); border: 1px solid var(--border); color: var(--muted); }
+
+        /* ── PROFILE PANEL ── */
+        .profile-panel {
+            display: none;
+            position: fixed;
+            bottom: 0; left: var(--sidebar-w);
+            width: 280px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            z-index: 40;
+            box-shadow: 0 -8px 32px rgba(0,0,0,0.08);
+            border-radius: 0;
+        }
+        .profile-panel.open { display: block; }
+        .profile-inner { padding: 20px; }
+        .profile-avatar-lg {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: rgba(201,168,76,0.15);
+            border: 2px solid var(--gold);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 20px; font-weight: 900; color: var(--gold);
+            margin-bottom: 14px;
+        }
+        .profile-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--ink); }
+        .profile-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+        .profile-divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+        .profile-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 8px; }
+        .profile-row .pr-label { color: var(--muted); }
+        .profile-row .pr-val { font-weight: 500; color: var(--ink); }
+        .profile-logout {
+            width: 100%; margin-top: 14px;
+            padding: 10px; background: transparent;
+            border: 1.5px solid var(--border);
+            font-family: 'DM Sans', sans-serif; font-size: 11px;
+            font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+            cursor: pointer; color: var(--red);
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .profile-logout:hover { background: rgba(161,43,43,0.05); border-color: var(--red); }
+
+        /* ── FACULTY MODAL ── */
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+        .overlay.open { display: flex; }
+        .modal-box { background: var(--white); border: 1px solid var(--border); width: 100%; max-width: 420px; box-shadow: 0 24px 64px rgba(0,0,0,0.18); }
+        .modal-header { padding: 18px 22px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .modal-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; }
+        .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); line-height: 1; }
+        .modal-body { padding: 22px; }
+        .modal-question { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 18px; line-height: 1.5; }
+        .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+        .choice-card { border: 2px solid var(--border); padding: 18px 14px; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.15s; user-select: none; }
+        .choice-card:hover { border-color: var(--gold); background: rgba(201,168,76,0.04); transform: translateY(-2px); }
+        .choice-card.selected { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+        .choice-icon { font-size: 26px; margin-bottom: 7px; }
+        .choice-label { font-size: 13px; font-weight: 600; }
+        .choice-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+        .num-picker { display: none; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+        .num-picker.show { display: flex; }
+        .num-picker label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+        .num-stepper { display: flex; align-items: center; border: 1.5px solid var(--border); background: var(--cream); width: fit-content; }
+        .stepper-btn { width: 38px; height: 38px; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--ink); transition: background 0.15s; display: flex; align-items: center; justify-content: center; }
+        .stepper-btn:hover { background: rgba(201,168,76,0.1); }
+        .stepper-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .stepper-val { min-width: 48px; text-align: center; font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; border-left: 1.5px solid var(--border); border-right: 1.5px solid var(--border); padding: 4px 0; }
+        .stepper-hint { font-size: 11px; color: var(--muted); }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        .btn-modal-cancel { padding: 9px 16px; background: transparent; border: 1.5px solid var(--border); font-family: inherit; font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: border-color 0.2s; }
+        .btn-modal-cancel:hover { border-color: var(--gold); }
+        .btn-modal-confirm { padding: 9px 18px; background: var(--gold); color: var(--ink); border: none; font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: background 0.2s, transform 0.15s; }
+        .btn-modal-confirm:hover { background: var(--gold-lt); transform: translateY(-1px); }
+
+        /* ── TOAST ── */
+        .toast { position: fixed; bottom: 28px; right: 28px; background: var(--ink); color: var(--white); padding: 12px 18px; font-size: 13px; font-weight: 500; border-left: 4px solid var(--gold); box-shadow: 0 8px 32px rgba(0,0,0,0.2); z-index: 999; transform: translateY(80px); opacity: 0; transition: transform 0.3s, opacity 0.3s; max-width: 320px; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.error { border-left-color: var(--red); }
+
+        .page-body::-webkit-scrollbar { width: 4px; }
+        .page-body::-webkit-scrollbar-thumb { background: rgba(13,13,13,0.15); }
+        .panel-body::-webkit-scrollbar { width: 4px; }
+        .panel-body::-webkit-scrollbar-thumb { background: rgba(13,13,13,0.15); }
+
+        @media (max-width: 900px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .status-panel { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SLIM SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-mark">A<span>.</span></div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <!-- Status -->
+        <div class="nav-item active" data-tip="Status" onclick="toggleStatusPanel()" title="Status">
+            <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="9" cy="9" r="7"/>
+                <path d="M9 5v4l2.5 2.5"/>
+            </svg>
+        </div>
+    </nav>
+
+    <div class="sidebar-footer">
+        <!-- Profile avatar -->
+        <div class="user-avatar" id="sidebarAvatar" onclick="toggleProfilePanel()" title="Profile">ST</div>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+    <div class="topbar">
+        <div class="topbar-left">
+            <span class="topbar-eyebrow">Apoorv</span>
+            <span class="topbar-sep">/</span>
+            <span class="topbar-page">Submit Document</span>
+        </div>
+        <div class="topbar-right">
+            <div class="status-pill" onclick="toggleStatusPanel()">
+                <div class="status-dot"></div>
+                <span id="statusPillText">View Status</span>
+            </div>
+            <span class="topbar-date" id="topbarDate"></span>
+        </div>
+    </div>
+
+    <div class="page-body">
+        <div class="page-header">
+            <h1 class="page-h1">Submit <span>Document</span></h1>
+            <p class="page-desc">Upload your file, assign faculty reviewers in order of hierarchy, and track progress.</p>
+        </div>
+
+        <div class="content-grid">
+            <!-- LEFT: UPLOAD FORM -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-icon">
+                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M3 2h7l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v3h3"/></svg>
+                    </div>
+                    <div>
+                        <div class="card-title">Upload File</div>
+                        <div class="card-subtitle">PDF, DOCX, PPTX — max 25 MB</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="dropzone" id="dropzone">
+                        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.pptx">
+                        <svg class="drop-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M24 32V16M16 24l8-8 8 8"/><path d="M8 36c0 2.2 1.8 4 4 4h24c2.2 0 4-1.8 4-4"/></svg>
+                        <p class="drop-title" id="drop-label">Drag & drop your file here</p>
+                        <p class="drop-sub">or <em>click to browse</em> from your computer</p>
+                    </div>
+
+                    <div class="upload-progress" id="uploadProgress">
+                        <div class="progress-bar-track"><div class="progress-bar-fill" id="progressFill"></div></div>
+                        <div class="progress-label"><span id="progressText">Uploading...</span><span id="progressPct">0%</span></div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="doc-title">Document title</label>
+                            <input type="text" id="doc-title" placeholder="e.g. Project Report">
+                        </div>
+                        <div class="form-field">
+                            <label for="doc-type">Document type</label>
+                            <div class="select-wrap">
+                                <select id="doc-type">
+                                    <option disabled selected>Select type</option>
+                                    <option>Project Report</option>
+                                    <option>Assignment</option>
+                                    <option>Research Paper</option>
+                                    <option>Certificate</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label for="doc-dept">Department</label>
+                            <div class="select-wrap">
+                                <select id="doc-dept">
+                                    <option disabled selected>Select department</option>
+                                    <option>Computer Engineering</option>
+                                    <option>Mechanical Engineering</option>
+                                    <option>Civil Engineering</option>
+                                    <option>Electronics</option>
+                                    <option>MBA</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label for="doc-sem">Semester</label>
+                            <div class="select-wrap">
+                                <select id="doc-sem">
+                                    <option disabled selected>Select semester</option>
+                                    <option>Semester I</option>
+                                    <option>Semester II</option>
+                                    <option>Semester III</option>
+                                    <option>Semester IV</option>
+                                    <option>Semester V</option>
+                                    <option>Semester VI</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-field full">
+                            <label for="doc-notes">Notes (optional)</label>
+                            <textarea id="doc-notes" placeholder="Any additional context for the reviewer..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="faculty-section">
+                        <div class="faculty-section-title">
+                            <span>Faculty Reviewer Chain</span>
+                            <button type="button" class="btn-outline" onclick="openFacultyModal()">Change</button>
+                        </div>
+                        <div class="faculty-chain" id="facultyChain">
+                            <div style="font-size:13px; color:var(--muted); text-align:center; padding:10px 0;">
+                                Click <strong>Change</strong> to assign faculty reviewer(s).
+                            </div>
+                        </div>
+                        <div class="faculty-hint" id="facultyHint" style="display:none;">
+                            📋 Document flows <strong>top → bottom</strong>. Faculty 2 only receives it after Faculty 1 signs.
+                        </div>
+                    </div>
+
+                    <div class="urgent-row" onclick="document.getElementById('urgentCheck').click()">
+                        <input type="checkbox" id="urgentCheck">
+                        <label for="urgentCheck">Mark as <strong>Urgent</strong></label>
+                        <span>Faculty notified immediately</span>
+                    </div>
+
+                    <button type="button" class="btn-submit" id="submitBtn" onclick="submitDocument()">
+                        <div class="spinner"></div>
+                        <span class="btn-text">Submit Document <span class="btn-arrow">→</span></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT: SUBMISSIONS -->
+            <div class="right-panel">
+                <!-- Stats -->
+                <div class="stats-card">
+                    <div class="stat-cell">
+                        <div class="stat-num" id="statTotal" style="color:var(--ink);">0</div>
+                        <div class="stat-label">Total</div>
+                    </div>
+                    <div class="stat-cell">
+                        <div class="stat-num" id="statApproved" style="color:#3B6D11;">0</div>
+                        <div class="stat-label">Approved</div>
+                    </div>
+                    <div class="stat-cell">
+                        <div class="stat-num" id="statPending" style="color:#854F0B;">0</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                </div>
+
+                <!-- Submissions list -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-header-icon">
+                            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M2 4h12M2 8h8M2 12h5"/></svg>
+                        </div>
+                        <div>
+                            <div class="card-title">My Submissions</div>
+                            <div class="card-subtitle">Recent activity</div>
+                        </div>
+                    </div>
+                    <div class="submissions-list" id="submissionsList">
+                        <div style="text-align:center; padding:28px 0; color:var(--muted); font-size:13px;">No submissions yet.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- STATUS PANEL (slide-in from right) -->
+<div class="status-panel" id="statusPanel">
+    <div class="panel-header">
+        <div class="panel-title">Approval Status</div>
+        <button class="panel-close" onclick="toggleStatusPanel()">×</button>
+    </div>
+    <div class="panel-body">
+        <div class="status-summary">
+            <div class="ss-cell">
+                <div class="ss-num" id="spTotal" style="color:var(--ink);">0</div>
+                <div class="ss-label">Total</div>
+            </div>
+            <div class="ss-cell">
+                <div class="ss-num" id="spApproved" style="color:#3B6D11;">0</div>
+                <div class="ss-label">Approved</div>
+            </div>
+            <div class="ss-cell">
+                <div class="ss-num" id="spPending" style="color:#854F0B;">0</div>
+                <div class="ss-label">Pending</div>
+            </div>
+        </div>
+
+        <div class="status-list" id="statusList">
+            <div style="text-align:center; padding:28px 0; color:var(--muted); font-size:13px; border:1px dashed var(--border);">
+                No submissions to track yet.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PROFILE PANEL (pop-up near avatar) -->
+<div class="profile-panel" id="profilePanel">
+    <div class="profile-inner">
+        <div class="profile-avatar-lg" id="profileAvatarLg">ST</div>
+        <div class="profile-name" id="profileName">Student</div>
+        <div class="profile-sub" id="profileSub">MIT-ADT University</div>
+        <hr class="profile-divider">
+        <div class="profile-row">
+            <span class="pr-label">Username</span>
+            <span class="pr-val" id="profileUsername">—</span>
+        </div>
+        <div class="profile-row">
+            <span class="pr-label">Role</span>
+            <span class="pr-val">Student</span>
+        </div>
+        <div class="profile-row">
+            <span class="pr-label">Submissions</span>
+            <span class="pr-val" id="profileSubCount">0</span>
+        </div>
+        <button class="profile-logout" onclick="window.location.href='login.html'">Logout →</button>
+    </div>
+</div>
+
+<!-- FACULTY MODAL -->
+<div class="overlay" id="facultyOverlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-title">Assign Faculty</div>
+            <button class="modal-close" onclick="closeFacultyModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <div id="stepChoice">
+                <div class="modal-question">How many faculty members need to review this document?</div>
+                <div class="choice-row">
+                    <div class="choice-card" id="choiceSingle" onclick="selectFacultyType('single')">
+                        <div class="choice-icon">👤</div>
+                        <div class="choice-label">Single Faculty</div>
+                        <div class="choice-sub">One reviewer only</div>
+                    </div>
+                    <div class="choice-card" id="choiceMultiple" onclick="selectFacultyType('multiple')">
+                        <div class="choice-icon">👥</div>
+                        <div class="choice-label">Multiple Faculty</div>
+                        <div class="choice-sub">2 to 5 reviewers</div>
+                    </div>
+                </div>
+                <div class="num-picker" id="numPicker">
+                    <label>Number of Faculty (2 – 5)</label>
+                    <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                        <div class="num-stepper">
+                            <button class="stepper-btn" id="stepDown" onclick="changeCount(-1)" disabled>−</button>
+                            <div class="stepper-val" id="stepVal">2</div>
+                            <button class="stepper-btn" id="stepUp" onclick="changeCount(1)">+</button>
+                        </div>
+                        <div class="stepper-hint">Documents follow hierarchy top → bottom.</div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-modal-cancel" onclick="closeFacultyModal()">Cancel</button>
+                    <button class="btn-modal-confirm" id="btnNextStep" onclick="goToIdEntry()" disabled>Next →</button>
+                </div>
+            </div>
+            <div id="stepIds" style="display:none;">
+                <div class="modal-question" id="idStepTitle">Enter Faculty ID(s) in hierarchy order:</div>
+                <div id="idFields" style="display:flex; flex-direction:column; gap:9px; margin-bottom:18px;"></div>
+                <div class="modal-actions">
+                    <button class="btn-modal-cancel" onclick="backToChoice()">← Back</button>
+                    <button class="btn-modal-confirm" onclick="confirmFaculty()">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = 'http://localhost:5000/api';
+
+// ── HELPERS ──
+function getToken() {
+    return localStorage.getItem('token') || sessionStorage.getItem('token') || null;
+}
+function authHeaders() {
+    const token = getToken();
+    const h = { 'Content-Type': 'application/json' };
+    if (token) h['Authorization'] = 'Bearer ' + token;
+    return h;
+}
+function escHtml(s = '') {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── PROFILE ──
+async function initUser() {
+    // Read from localStorage (set at login)
+    const savedName = localStorage.getItem('userName') || sessionStorage.getItem('userName') || '';
+    const savedUsername = localStorage.getItem('userUsername') || sessionStorage.getItem('userUsername') || '';
+    const savedDept = localStorage.getItem('userDept') || sessionStorage.getItem('userDept') || '';
+    const savedSem  = localStorage.getItem('userSem')  || sessionStorage.getItem('userSem')  || '';
+
+    if (savedName) applyUserUI(savedName, savedUsername, savedDept, savedSem);
+
+    // Try backend
+    try {
+        const res = await fetch(`${API_BASE}/auth/me`, {
+            headers: authHeaders(), credentials: 'include',
+            signal: AbortSignal.timeout(5000)
+        });
+        if (res.ok) {
+            const data = await res.json();
+            const u = data.user || data;
+            const name     = u.name     || u.fullName  || u.username || savedName || 'Student';
+            const username = u.username || u.email     || savedUsername || '';
+            const dept     = u.department || savedDept || '';
+            const sem      = u.semester   || savedSem  || '';
+            applyUserUI(name, username, dept, sem);
+        }
+    } catch(e) { /* silent */ }
+}
+
+function applyUserUI(name, username, dept, sem) {
+    const initials = name.replace(/\s+/g,'').slice(0,2).toUpperCase() || 'ST';
+    document.getElementById('sidebarAvatar').textContent = initials;
+    document.getElementById('profileAvatarLg').textContent = initials;
+    document.getElementById('profileName').textContent = name;
+    document.getElementById('profileSub').textContent = [dept, sem].filter(Boolean).join(' · ') || 'MIT-ADT University';
+    document.getElementById('profileUsername').textContent = username || name.toLowerCase().replace(/\s+/g,'.') || '—';
+}
+
+// ── PANEL TOGGLES ──
+let statusOpen = false, profileOpen = false;
+
+function toggleStatusPanel() {
+    statusOpen = !statusOpen;
+    document.getElementById('statusPanel').classList.toggle('open', statusOpen);
+    if (profileOpen) { profileOpen = false; document.getElementById('profilePanel').classList.remove('open'); }
+    renderStatusPanel();
+}
+
+function toggleProfilePanel() {
+    profileOpen = !profileOpen;
+    document.getElementById('profilePanel').classList.toggle('open', profileOpen);
+    document.getElementById('profileSubCount').textContent = localSubmissions.length;
+    if (statusOpen) { statusOpen = false; document.getElementById('statusPanel').classList.remove('open'); }
+}
+
+// Close panels on outside click
+document.addEventListener('click', function(e) {
+    const sp = document.getElementById('statusPanel');
+    const pp = document.getElementById('profilePanel');
+    const av = document.getElementById('sidebarAvatar');
+    const pill = document.querySelector('.status-pill');
+    const navItem = document.querySelector('.nav-item');
+
+    if (statusOpen && !sp.contains(e.target) && !pill?.contains(e.target) && !navItem?.contains(e.target)) {
+        statusOpen = false; sp.classList.remove('open');
+    }
+    if (profileOpen && !pp.contains(e.target) && !av.contains(e.target)) {
+        profileOpen = false; pp.classList.remove('open');
+    }
+});
+
+// ── DROPZONE ──
+const dz = document.getElementById('dropzone');
+const fi = document.getElementById('fileInput');
+const lbl = document.getElementById('drop-label');
+
+fi.addEventListener('change', () => { if (fi.files.length) updateDropzoneLabel(fi.files[0]); });
+dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', ()  => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('drag-over');
+    if (e.dataTransfer.files.length) { fi.files = e.dataTransfer.files; updateDropzoneLabel(e.dataTransfer.files[0]); }
+});
+function updateDropzoneLabel(file) {
+    const mb = (file.size/1024/1024).toFixed(1);
+    lbl.textContent = `${file.name} (${mb} MB)`;
+    dz.style.borderColor = '#c9a84c';
+    dz.style.background  = 'rgba(201,168,76,0.06)';
+}
+
+// ── FACULTY MODAL ──
+let facultyType = null, facultyCount = 2, confirmedFacultyIds = [];
+
+function openFacultyModal() {
+    facultyType = null; facultyCount = 2;
+    document.getElementById('stepVal').textContent = '2';
+    document.getElementById('stepDown').disabled = true;
+    document.getElementById('stepUp').disabled = false;
+    document.getElementById('btnNextStep').disabled = true;
+    document.getElementById('choiceSingle').classList.remove('selected');
+    document.getElementById('choiceMultiple').classList.remove('selected');
+    document.getElementById('numPicker').classList.remove('show');
+    document.getElementById('stepChoice').style.display = '';
+    document.getElementById('stepIds').style.display    = 'none';
+    document.getElementById('facultyOverlay').classList.add('open');
+}
+function closeFacultyModal() { document.getElementById('facultyOverlay').classList.remove('open'); }
+
+function selectFacultyType(type) {
+    facultyType = type;
+    document.getElementById('choiceSingle').classList.toggle('selected',   type === 'single');
+    document.getElementById('choiceMultiple').classList.toggle('selected', type === 'multiple');
+    document.getElementById('numPicker').classList.toggle('show', type === 'multiple');
+    document.getElementById('btnNextStep').disabled = false;
+    if (type === 'single') facultyCount = 1;
+    else facultyCount = parseInt(document.getElementById('stepVal').textContent);
+}
+
+function changeCount(delta) {
+    const next = facultyCount + delta;
+    if (next < 2 || next > 5) return;
+    facultyCount = next;
+    document.getElementById('stepVal').textContent = next;
+    document.getElementById('stepDown').disabled = (next <= 2);
+    document.getElementById('stepUp').disabled   = (next >= 5);
+}
+
+function goToIdEntry() {
+    if (!facultyType) return;
+    if (facultyType === 'multiple') facultyCount = parseInt(document.getElementById('stepVal').textContent);
+    const container = document.getElementById('idFields');
+    container.innerHTML = '';
+    const rankLabels = ['1st', '2nd', '3rd', '4th', '5th'];
+    for (let i = 0; i < facultyCount; i++) {
+        const row = document.createElement('div');
+        row.className = 'faculty-row';
+        const badge = document.createElement('div');
+        badge.className = `faculty-rank ${i > 0 ? 'rank-'+(i+1) : ''}`;
+        badge.textContent = i + 1;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = `Faculty ${rankLabels[i]} ID (e.g. FAC00${i+1})`;
+        input.id = `fid_${i}`;
+        if (confirmedFacultyIds[i]) input.value = confirmedFacultyIds[i];
+        row.appendChild(badge);
+        row.appendChild(input);
+        container.appendChild(row);
+        if (i < facultyCount - 1) {
+            const arrow = document.createElement('div');
+            arrow.style.cssText = 'color:var(--muted); font-size:13px; opacity:0.5; padding-left:35px;';
+            arrow.textContent = '↓';
+            container.appendChild(arrow);
+        }
+    }
+    document.getElementById('idStepTitle').textContent = facultyCount === 1
+        ? 'Enter the Faculty ID:'
+        : `Enter ${facultyCount} Faculty IDs in hierarchy order:`;
+    document.getElementById('stepChoice').style.display = 'none';
+    document.getElementById('stepIds').style.display    = '';
+}
+
+function backToChoice() {
+    document.getElementById('stepChoice').style.display = '';
+    document.getElementById('stepIds').style.display    = 'none';
+}
+
+function confirmFaculty() {
+    const ids = [];
+    for (let i = 0; i < facultyCount; i++) {
+        const val = (document.getElementById(`fid_${i}`)?.value || '').trim();
+        if (!val) { showToast(`Please enter Faculty ${i+1} ID.`, true); return; }
+        ids.push(val);
+    }
+    confirmedFacultyIds = ids;
+    closeFacultyModal();
+    renderFacultyChain();
+    showToast(`✓ ${ids.length} faculty reviewer${ids.length > 1 ? 's' : ''} assigned.`);
+}
+
+function renderFacultyChain() {
+    const chain = document.getElementById('facultyChain');
+    const hint  = document.getElementById('facultyHint');
+    if (!confirmedFacultyIds.length) {
+        chain.innerHTML = `<div style="font-size:13px; color:var(--muted); text-align:center; padding:10px 0;">Click <strong>Change</strong> to assign faculty reviewer(s).</div>`;
+        hint.style.display = 'none'; return;
+    }
+    const rankNames = ['1st – Primary', '2nd', '3rd', '4th', '5th'];
+    chain.innerHTML = confirmedFacultyIds.map((id, i) => `
+        <div class="faculty-row">
+            <div class="faculty-rank ${i > 0 ? 'rank-'+(i+1) : ''}">${i+1}</div>
+            <input value="${escHtml(id)}" placeholder="Faculty ID"
+                oninput="confirmedFacultyIds[${i}] = this.value.trim()"
+                style="flex:1;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--white);border:1.5px solid var(--border);padding:8px 11px;outline:none;border-radius:0;transition:border-color 0.2s;">
+            <span style="font-size:10px;color:var(--muted);white-space:nowrap;margin-left:6px;">${rankNames[i]}</span>
+        </div>
+        ${i < confirmedFacultyIds.length-1 ? '<div style="color:var(--muted);font-size:13px;opacity:0.5;padding-left:35px;">↓</div>' : ''}
+    `).join('');
+    hint.style.display = confirmedFacultyIds.length > 1 ? '' : 'none';
+}
+
+// ── SUBMIT ──
+async function submitDocument() {
+    const title  = document.getElementById('doc-title').value.trim();
+    const type   = document.getElementById('doc-type').value;
+    const dept   = document.getElementById('doc-dept').value;
+    const sem    = document.getElementById('doc-sem').value;
+    const notes  = document.getElementById('doc-notes').value.trim();
+    const urgent = document.getElementById('urgentCheck').checked;
+
+    if (!title)                          { showToast('Please enter a document title.', true); return; }
+    if (type === 'Select type')          { showToast('Please select document type.', true); return; }
+    if (dept === 'Select department')    { showToast('Please select department.', true); return; }
+    if (sem === 'Select semester')       { showToast('Please select semester.', true); return; }
+    if (!confirmedFacultyIds.length)     { showToast('Please assign at least one faculty reviewer.', true); return; }
+    if (!fi.files.length)                { showToast('Please attach a file to upload.', true); return; }
+
+    const file = fi.files[0];
+    if (file.size > 25 * 1024 * 1024) { showToast('File too large. Max 25 MB allowed.', true); return; }
+
+    const formData = new FormData();
+    formData.append('file',         file);
+    formData.append('title',        title);
+    formData.append('type',         type);
+    formData.append('department',   dept);
+    formData.append('semester',     sem);
+    formData.append('notes',        notes);
+    formData.append('urgent',       urgent);
+    formData.append('facultyChain', JSON.stringify(confirmedFacultyIds));
+
+    const btn = document.getElementById('submitBtn');
+    btn.classList.add('loading'); btn.disabled = true;
+
+    const progressEl   = document.getElementById('uploadProgress');
+    const progressFill = document.getElementById('progressFill');
+    const progressPct  = document.getElementById('progressPct');
+    const progressText = document.getElementById('progressText');
+    progressEl.classList.add('show');
+
+    try {
+        await uploadWithProgress(formData, progressFill, progressPct, progressText);
+        progressText.textContent = 'Upload complete!';
+        progressFill.style.width = '100%';
+        progressPct.textContent  = '100%';
+        showToast(`✓ Submitted! Awaiting review by ${confirmedFacultyIds[0]}.`);
+        addLocalSubmission({ title, type, dept, sem, status: 'pending', facultyChain: confirmedFacultyIds, submittedAt: new Date().toISOString(), fileName: file.name });
+        resetForm();
+    } catch (err) {
+        showToast(err.message || 'Submission failed. Please try again.', true);
+    } finally {
+        btn.classList.remove('loading'); btn.disabled = false;
+        setTimeout(() => progressEl.classList.remove('show'), 2000);
+    }
+}
+
+function uploadWithProgress(formData, fillEl, pctEl, textEl) {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.upload.addEventListener('progress', (e) => {
+            if (e.lengthComputable) {
+                const pct = Math.round((e.loaded / e.total) * 100);
+                fillEl.style.width = pct + '%'; pctEl.textContent = pct + '%';
+                textEl.textContent = pct < 100 ? 'Uploading...' : 'Processing...';
+            }
+        });
+        xhr.addEventListener('load', () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try { resolve(JSON.parse(xhr.responseText)); } catch { resolve({}); }
+            } else {
+                let msg = `Server error (${xhr.status})`;
+                try { msg = JSON.parse(xhr.responseText).message || msg; } catch {}
+                reject(new Error(msg));
+            }
+        });
+        xhr.addEventListener('error',   () => reject(new Error('Network error. Is the backend running?')));
+        xhr.addEventListener('timeout', () => reject(new Error('Upload timed out.')));
+        xhr.timeout = 60000;
+        xhr.open('POST', `${API_BASE}/submissions`);
+        const token = getToken();
+        if (token) xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+        xhr.withCredentials = true;
+        xhr.send(formData);
+    });
+}
+
+// ── LOCAL SUBMISSIONS ──
+let localSubmissions = [];
+
+function addLocalSubmission(s) {
+    localSubmissions.unshift(s);
+    renderRightPanel();
+    renderStatusPanel();
+}
+
+function renderRightPanel() {
+    const list = document.getElementById('submissionsList');
+    const total    = localSubmissions.length;
+    const approved = localSubmissions.filter(s => s.status === 'approved').length;
+    const pending  = localSubmissions.filter(s => s.status !== 'approved').length;
+
+    document.getElementById('statTotal').textContent    = total;
+    document.getElementById('statApproved').textContent = approved;
+    document.getElementById('statPending').textContent  = pending;
+
+    const statusPillText = document.getElementById('statusPillText');
+    statusPillText.textContent = pending > 0 ? `${pending} Pending` : 'All Clear';
+
+    if (!localSubmissions.length) {
+        list.innerHTML = `<div style="text-align:center; padding:28px 0; color:var(--muted); font-size:13px;">No submissions yet.</div>`;
+        return;
+    }
+
+    list.innerHTML = localSubmissions.slice(0, 8).map(s => {
+        let sc = 'status-review', st = 'In Review';
+        if (s.status === 'approved') { sc = 'status-approved'; st = 'Approved'; }
+        if (s.status === 'rejected') { sc = 'status-rejected'; st = 'Rejected'; }
+        if (s.status === 'pending')  { sc = 'status-pending';  st = 'Pending'; }
+
+        const dateStr = s.submittedAt
+            ? new Date(s.submittedAt).toLocaleDateString('en-IN', { day:'numeric', month:'short' })
+            : '—';
+
+        return `
+        <div class="submission-item">
+            <div class="sub-file-icon">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M3 2h7l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v3h3"/></svg>
+            </div>
+            <div class="sub-info">
+                <div class="sub-name">${escHtml(s.title)}</div>
+                <div class="sub-file">📎 ${escHtml(s.fileName || '—')}</div>
+                <div class="sub-meta">${dateStr} · ${escHtml(s.dept || s.type || '')}</div>
+            </div>
+            <div class="sub-status ${sc}">${st}</div>
+        </div>`;
+    }).join('');
+}
+
+function renderStatusPanel() {
+    const total    = localSubmissions.length;
+    const approved = localSubmissions.filter(s => s.status === 'approved').length;
+    const pending  = localSubmissions.filter(s => s.status !== 'approved').length;
+
+    document.getElementById('spTotal').textContent    = total;
+    document.getElementById('spApproved').textContent = approved;
+    document.getElementById('spPending').textContent  = pending;
+
+    const list = document.getElementById('statusList');
+    if (!localSubmissions.length) {
+        list.innerHTML = `<div style="text-align:center; padding:28px 0; color:var(--muted); font-size:13px; border:1px dashed var(--border);">No submissions to track yet.</div>`;
+        return;
+    }
+
+    list.innerHTML = localSubmissions.map(s => {
+        let sc = 'status-review', st = 'In Review';
+        if (s.status === 'approved') { sc = 'status-approved'; st = '✓ Approved'; }
+        if (s.status === 'rejected') { sc = 'status-rejected'; st = '✗ Rejected'; }
+        if (s.status === 'pending')  { sc = 'status-pending';  st = '⏳ Pending'; }
+
+        const dateStr = s.submittedAt
+            ? new Date(s.submittedAt).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' })
+            : '—';
+
+        const chainHtml = s.facultyChain?.length
+            ? `<div class="se-chain">${s.facultyChain.map((id,i) => `<span class="se-chain-item">${i+1}. ${escHtml(id)}</span>`).join('')}</div>`
+            : '';
+
+        return `
+        <div class="status-entry">
+            <div class="se-top">
+                <div>
+                    <div class="se-title">${escHtml(s.title)}</div>
+                    <div class="se-file">📎 ${escHtml(s.fileName || '—')}</div>
+                </div>
+                <div class="se-badge ${sc}">${st}</div>
+            </div>
+            <div class="se-meta">${dateStr} · ${escHtml(s.type || '')} · ${escHtml(s.dept || '')}</div>
+            ${chainHtml}
+        </div>`;
+    }).join('');
+}
+
+async function tryLoadSubmissions() {
+    try {
+        const res = await fetch(`${API_BASE}/submissions/my`, {
+            headers: authHeaders(), credentials: 'include',
+            signal: AbortSignal.timeout(5000)
+        });
+        if (res.ok) {
+            const data = await res.json();
+            const subs = data.submissions || data;
+            if (Array.isArray(subs) && subs.length) {
+                localSubmissions = subs;
+                renderRightPanel();
+                renderStatusPanel();
+            }
+        }
+    } catch(e) { /* silent */ }
+}
+
+function resetForm() {
+    document.getElementById('doc-title').value = '';
+    document.getElementById('doc-type').selectedIndex = 0;
+    document.getElementById('doc-dept').selectedIndex = 0;
+    document.getElementById('doc-sem').selectedIndex  = 0;
+    document.getElementById('doc-notes').value = '';
+    document.getElementById('urgentCheck').checked = false;
+    lbl.textContent = 'Drag & drop your file here';
+    dz.style.borderColor = ''; dz.style.background = '';
+    confirmedFacultyIds = []; renderFacultyChain();
+    fi.value = '';
+}
+
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.toggle('error', isError);
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── INIT ──
+document.getElementById('topbarDate').textContent =
+    new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+
+initUser();
+renderFacultyChain();
+renderRightPanel();
+renderStatusPanel();
+tryLoadSubmissions();
+</script>
+</body>
+</html>
